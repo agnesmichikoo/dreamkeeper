@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Daily Journal · Dreamkeeper{% endblock %}
+{% block isi %}
+<h1 class="page-title">Daily Journal</h1>
+<form method="get" class="small" style="margin-bottom:12px">
+  <label style="display:inline-grid">Pilih tanggal <input type="date" name="tanggal" value="{{ tanggal }}" max="{{ hari_ini }}" onchange="this.form.submit()"></label>
+</form>
+<form method="post" class="card">
+  <input type="hidden" name="tanggal" value="{{ tanggal }}">
+  <div class="row">
+    <label>Jam tidur<input type="time" name="jam_tidur" value="{{ catatan.jam_tidur.strftime('%H:%M') if catatan and catatan.jam_tidur else '' }}"></label>
+    <label>Jam bangun<input type="time" name="jam_bangun" value="{{ catatan.jam_bangun.strftime('%H:%M') if catatan and catatan.jam_bangun else '' }}"></label>
+    <label>Mood (1-5)
+      <select name="skor_mood">
+        <option value="">-</option>
+        {% for s in range(1,6) %}<option value="{{ s }}" {% if mood and mood.skor_mood == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select></label>
+    <label>Catatan mood (opsional)<input type="text" name="catatan_mood" maxlength="500" value="{{ mood.catatan_mood if mood and mood.catatan_mood else '' }}"></label>
+  </div>
+  <h3>Screen time per aplikasi (menit)</h3>
+  <div class="row">
+    {% for a in aplikasi %}
+    <label>{{ a.nama_aplikasi }} <span class="muted small">({{ a.nama_kategori }})</span>
+      <input type="number" min="0" max="1440" name="app_{{ a.id_aplikasi }}" value="{{ durasi.get(a.id_aplikasi, '') }}" placeholder="0"></label>
+    {% endfor %}
+  </div>
+  <h3>Aktivitas di luar layar</h3>
+  <div class="chips" style="margin-bottom:16px">
+    {% for akt in aktivitas %}
+    <label><input type="checkbox" name="aktivitas" value="{{ akt.id_aktivitas }}" {% if akt.id_aktivitas in terpilih %}checked{% endif %}> {{ akt.nama_aktivitas }}</label>
+    {% endfor %}
+  </div>
+  <button class="btn" type="submit">Simpan catatan</button>
+</form>
+{% endblock %}

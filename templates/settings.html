@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Settings · Dreamkeeper{% endblock %}
+{% block isi %}
+<h1 class="page-title">Your sleep goals</h1>
+<p class="muted">Atur target dan batas harianmu. Angka ini dipakai untuk menilai hari-harimu.</p>
+<form method="post" class="card form-grid">
+  <label>Target durasi tidur (menit)<input type="number" name="target_durasi_tidur" min="60" max="720" value="{{ profil.target_durasi_tidur }}" required></label>
+  <label>Batas screen time harian (menit)<input type="number" name="batas_screen_time" min="0" max="1440" value="{{ profil.batas_screen_time }}" required></label>
+  <label>Jam tidur ideal<input type="time" name="jam_tidur_ideal" value="{{ profil.jam_tidur_ideal.strftime('%H:%M') if profil.jam_tidur_ideal else '' }}"></label>
+  <label>Jam bangun ideal<input type="time" name="jam_bangun_ideal" value="{{ profil.jam_bangun_ideal.strftime('%H:%M') if profil.jam_bangun_ideal else '' }}"></label>
+  <p class="muted small full">Target 450 menit = 7 jam 30 menit. Batas 300 menit = 5 jam.</p>
+  <button class="btn" type="submit">Simpan</button>
+</form>
+{% endblock %}

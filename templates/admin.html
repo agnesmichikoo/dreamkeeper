@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Admin · Dreamkeeper{% endblock %}
+{% block isi %}
+<h1 class="page-title">Admin · Data master</h1>
+<p class="muted">Hanya admin yang bisa mengubah data ini. Pengguna biasa tidak punya akses.</p>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Kategori aplikasi</h3>
+    <form method="post" action="{{ url_for('admin_kategori_tambah') }}" class="form-grid">
+      <label>Nama kategori<input name="nama_kategori" maxlength="100" required></label>
+      <button class="btn" type="submit">Tambah</button>
+    </form>
+    <table style="margin-top:10px">{% for k in kategori_app %}<tr><td>{{ k.nama_kategori }}</td></tr>{% endfor %}</table>
+  </div>
+
+  <div class="card">
+    <h3>Aplikasi</h3>
+    <form method="post" action="{{ url_for('admin_aplikasi_tambah') }}" class="form-grid">
+      <label>Nama aplikasi<input name="nama_aplikasi" maxlength="100" required></label>
+      <label>Kategori
+        <select name="id_kategori">{% for k in kategori_app %}<option value="{{ k.id_kategori }}">{{ k.nama_kategori }}</option>{% endfor %}</select></label>
+      <button class="btn" type="submit">Tambah</button>
+    </form>
+    <table style="margin-top:10px">
+      {% for a in aplikasi %}<tr><td>{{ a.nama_aplikasi }} <span class="muted small">{{ a.nama_kategori }}</span></td>
+      <td><form method="post" action="{{ url_for('admin_aplikasi_hapus', id_aplikasi=a.id_aplikasi) }}"><button class="btn danger" style="padding:4px 8px;font-size:12px">Hapus</button></form></td></tr>{% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Kategori screen time</h3>
+    <table>
+      {% for k in kategori_st %}
+      <tr><td>{{ k.nama_kategori }}</td>
+      <td colspan="2">
+        <form method="post" action="{{ url_for('admin_screen_time_ubah', id_kat=k.id_kategori_st) }}" class="form-grid">
+          <input type="number" name="batas_min_menit" value="{{ k.batas_min_menit }}" min="0" max="1440">
+          <input type="number" name="batas_max_menit" value="{{ k.batas_max_menit }}" min="0" max="1440">
+          <button class="btn" type="submit">Simpan</button>
+        </form></td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Aktivitas offline</h3>
+    <form method="post" action="{{ url_for('admin_aktivitas_tambah') }}" class="form-grid">
+      <label>Nama<input name="nama_aktivitas" maxlength="100" required></label>
+      <label>Deskripsi<input name="deskripsi" maxlength="255"></label>
+      <button class="btn" type="submit">Tambah</button>
+    </form>
+    <table style="margin-top:10px">
+      {% for a in aktivitas %}<tr><td>{{ a.nama_aktivitas }}</td>
+      <td><form method="post" action="{{ url_for('admin_aktivitas_hapus', id_akt=a.id_aktivitas) }}"><button class="btn danger" style="padding:4px 8px;font-size:12px">Hapus</button></form></td></tr>{% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Sumber referensi</h3>
+    <form method="post" action="{{ url_for('admin_sumber_tambah') }}" class="form-grid">
+      <label>Judul<input name="judul_sumber" maxlength="255" required></label>
+      <label>Penulis<input name="penulis" maxlength="255" required></label>
+      <label>Tahun<input name="tahun" maxlength="4" required></label>
+      <label>DOI (opsional)<input name="doi" maxlength="255"></label>
+      <label class="full">URL<input name="url" required placeholder="https://..."></label>
+      <button class="btn" type="submit">Tambah</button>
+    </form>
+    <table style="margin-top:10px">
+      {% for s in sumber %}<tr><td>{{ s.penulis }} ({{ s.tahun }})</td>
+      <td><form method="post" action="{{ url_for('admin_sumber_hapus', id_sumber=s.id_sumber) }}"><button class="btn danger" style="padding:4px 8px;font-size:12px">Hapus</button></form></td></tr>{% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Tips</h3>
+    <form method="post" action="{{ url_for('admin_tips_tambah') }}" class="form-grid">
+      <label>Judul<input name="judul_tips" maxlength="150" required></label>
+      <label>Kategori<input name="kategori_tips" maxlength="100" required></label>
+      <label class="full">Deskripsi<textarea name="deskripsi_tips" rows="2" required></textarea></label>
+      <label class="full">Sumber
+        <select name="id_sumber">{% for s in sumber %}<option value="{{ s.id_sumber }}">{{ s.penulis }} ({{ s.tahun }})</option>{% endfor %}</select></label>
+      <button class="btn" type="submit">Tambah</button>
+    </form>
+    <table style="margin-top:10px">
+      {% for t in tips %}<tr><td>{{ t.judul_tips }}<br><span class="muted small">{{ t.judul_sumber }}</span></td>
+      <td><form method="post" action="{{ url_for('admin_tips_hapus', id_tips=t.id_tips) }}"><button class="btn danger" style="padding:4px 8px;font-size:12px">Hapus</button></form></td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

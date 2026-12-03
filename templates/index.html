@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block isi %}
+<section class="hero">
+  <div class="moon">🌙</div>
+  <h1>Sleep Better.<br>Live Brighter.</h1>
+  <p class="lead">Understand your screen time, improve your sleep habits, and create a healthier daily routine with Dreamkeeper.</p>
+  <a class="btn big" href="{{ url_for('register') }}">Start Your Journey</a>
+  <p class="muted small">Sudah punya akun? <a href="{{ url_for('login') }}">Login</a></p>
+</section>
+<section class="grid3">
+  <div class="card soft"><h3>Catat harian</h3><p>Jam tidur, mood, dan screen time per aplikasi dalam satu halaman.</p></div>
+  <div class="card soft"><h3>Pola dari datamu</h3><p>Grafik dan insight dihitung dari catatan yang kamu isi sendiri.</p></div>
+  <div class="card soft"><h3>Tips berbasis jurnal</h3><p>Setiap saran terhubung ke sumber penelitian yang bisa kamu periksa.</p></div>
+</section>
+{% endblock %}

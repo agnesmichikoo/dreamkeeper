@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Focus · Dreamkeeper{% endblock %}
+{% block isi %}
+<h1 class="page-title">Focus Mode</h1>
+<p class="muted">Timer untuk membantu fokus. Website tidak bisa memblokir aplikasi di HP. Timer ini hanya berjalan selama halaman ini terbuka.</p>
+<div class="card" style="text-align:center">
+  <div class="chips" style="justify-content:center;margin-bottom:14px">
+    <label><input type="radio" name="durasi" value="25" checked> 25 menit</label>
+    <label><input type="radio" name="durasi" value="45"> 45 menit</label>
+    <label><input type="radio" name="durasi" value="60"> 60 menit</label>
+  </div>
+  <div class="chips" style="justify-content:center;margin-bottom:18px">
+    <label><input type="radio" name="aktivitas" value="Study" checked> Study</label>
+    <label><input type="radio" name="aktivitas" value="Reading"> Reading</label>
+    <label><input type="radio" name="aktivitas" value="Journaling"> Journaling</label>
+  </div>
+  <div id="hitung" style="font-size:64px;font-weight:700;color:var(--indigo)">25:00</div>
+  <p id="pesan" class="muted">Siap ketika kamu siap.</p>
+  <button class="btn" id="mulai">Start</button>
+  <button class="btn ghost" id="jeda">Pause</button>
+  <button class="btn ghost" id="lanjut">Resume</button>
+  <button class="btn danger" id="reset">Reset</button>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let sisa = 25 * 60, timer = null;
+const tampil = document.getElementById('hitung'), pesan = document.getElementById('pesan');
+const pesanList = ['Satu langkah kecil dulu.', 'Taruh HP agak jauh.', 'Tarik napas, lanjutkan pelan-pelan.'];
+function render() { const m = Math.floor(sisa/60), s = sisa%60; tampil.textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); }
+function reset() { clearInterval(timer); timer = null; const durasi = +document.querySelector('input[name=durasi]:checked').value; sisa = durasi*60; render(); pesan.textContent = 'Siap ketika kamu siap.'; }
+function tick() { if (sisa > 0) { sisa--; render(); } else { clearInterval(timer); timer = null; pesan.textContent = 'Selesai! Istirahat sejenak.'; } }
+document.getElementById('mulai').onclick = () => { if (!timer && sisa > 0) { timer = setInterval(tick, 1000); pesan.textContent = pesanList[Math.floor(Math.random()*pesanList.length)]; } };
+document.getElementById('lanjut').onclick = () => { if (!timer && sisa > 0) timer = setInterval(tick, 1000); };
+document.getElementById('jeda').onclick = () => { clearInterval(timer); timer = null; pesan.textContent = 'Dijeda.'; };
+document.getElementById('reset').onclick = reset;
+document.querySelectorAll('input[name=durasi]').forEach(r => r.onchange = reset);
+</script>
+{% endblock %}

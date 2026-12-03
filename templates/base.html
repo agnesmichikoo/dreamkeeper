@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Dreamkeeper{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="topbar">
+  <a href="{{ url_for('index') }}" class="brand">🌙 Dreamkeeper</a>
+  {% if session.get('user_id') %}
+  <nav>
+    <a href="{{ url_for('dashboard') }}" class="{{ 'on' if request.endpoint == 'dashboard' }}">Dashboard</a>
+    <a href="{{ url_for('catat') }}" class="{{ 'on' if request.endpoint == 'catat' }}">Daily Journal</a>
+    <a href="{{ url_for('riwayat') }}" class="{{ 'on' if request.endpoint == 'riwayat' }}">Riwayat</a>
+    <a href="{{ url_for('laporan') }}" class="{{ 'on' if request.endpoint == 'laporan' }}">Weekly Report</a>
+    <a href="{{ url_for('fokus') }}" class="{{ 'on' if request.endpoint == 'fokus' }}">Focus</a>
+    <a href="{{ url_for('tips') }}" class="{{ 'on' if request.endpoint == 'tips' }}">Tips</a>
+    <a href="{{ url_for('settings') }}" class="{{ 'on' if request.endpoint == 'settings' }}">Settings</a>
+    <a href="{{ url_for('admin') }}" class="{{ 'on' if request.endpoint == 'admin' }}">Admin</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </nav>
+  {% else %}
+  <nav>
+    <a href="{{ url_for('login') }}">Login</a>
+    <a href="{{ url_for('register') }}" class="pill">Register</a>
+  </nav>
+  {% endif %}
+</header>
+<main class="wrap">
+  {% with pesan = get_flashed_messages(with_categories=true) %}
+    {% for kategori, teks in pesan %}
+      <div class="flash {{ kategori }}">{{ teks }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block isi %}{% endblock %}
+</main>
+<footer class="foot">Dreamkeeper · Final Project Lab Database</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

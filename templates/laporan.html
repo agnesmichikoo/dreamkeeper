@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Weekly Report · Dreamkeeper{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}
+{% block isi %}
+<h1 class="page-title">Weekly Report</h1>
+<p class="muted">{{ mulai.strftime('%d %b') }} – {{ sampai.strftime('%d %b %Y') }} · {{ hari_tercatat }} hari tercatat</p>
+<div class="grid4">
+  <div class="card stat"><div class="label">Total screen time (7 hari)</div><div class="value">{{ total_screen }}</div></div>
+  <div class="card stat"><div class="label">Rata-rata screen time</div><div class="value">{{ rata_screen }}</div></div>
+  <div class="card stat"><div class="label">Rata-rata tidur</div><div class="value">{{ rata_tidur }}</div><div class="muted small">target {{ target }}</div></div>
+  <div class="card stat"><div class="label">Rata-rata mood</div><div class="value">{{ rata_mood }}</div></div>
+</div>
+<div class="grid4">
+  <div class="card stat"><div class="label">Hari target tidur tercapai</div><div class="value">{{ hari_target_tercapai }}</div></div>
+  <div class="card stat"><div class="label">Hari screen time sesuai batas</div><div class="value">{{ hari_dalam_batas }} / {{ hari_dengan_screen }}</div><div class="muted small">batas {{ batas }}</div></div>
+</div>
+<div class="card">
+  <h3>Grafik 7 hari</h3>
+  <canvas id="lapTidur" height="110"></canvas>
+  <canvas id="lapScreen" height="110" style="margin-top:20px"></canvas>
+  <canvas id="lapMood" height="90" style="margin-top:20px"></canvas>
+</div>
+<div class="grid2">
+  <div class="card">
+    <h3>Pola dari datamu</h3>
+    {% if pola %}<div class="tip">{{ pola }}</div>{% else %}<p class="muted">Pola akan muncul setelah ada hari di atas dan di bawah batas screen time.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h3>Screen time per kategori aplikasi</h3>
+    {% for b in breakdown %}
+      <div style="margin-bottom:10px"><div class="small">{{ b.nama }} · {{ b.persen }}%</div><div class="bar"><div style="width:{{ b.persen }}%"></div></div></div>
+    {% else %}<p class="muted">Belum ada data aplikasi.</p>{% endfor %}
+    <h3 style="margin-top:14px">Aplikasi paling sering dipakai</h3>
+    {% for a in top_aplikasi %}<div class="small">{{ a.nama_aplikasi }}: {{ format_durasi(a.menit) }}</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const d = {{ chart|tojson }};
+const ungu = '#29365F', lav = '#B8A9E8';
+new Chart(document.getElementById('lapTidur'), { type:'line', data:{ labels:d.labels, datasets:[
+  { label:'Durasi tidur (menit)', data:d.tidur, borderColor:ungu, spanGaps:false, tension:.3 },
+  { label:'Target', data:d.labels.map(()=>d.target), borderColor:lav, borderDash:[6,6], pointRadius:0 } ] }, options:{ responsive:true } });
+new Chart(document.getElementById('lapScreen'), { type:'bar', data:{ labels:d.labels, datasets:[
+  { label:'Screen time (menit)', data:d.screen, backgroundColor:lav },
+  { label:'Batas', data:d.labels.map(()=>d.batas), type:'line', borderColor:ungu, borderDash:[6,6], pointRadius:0 } ] }, options:{ responsive:true } });
+new Chart(document.getElementById('lapMood'), { type:'line', data:{ labels:d.labels, datasets:[
+  { label:'Mood (1-5)', data:d.mood, borderColor:ungu, spanGaps:false, tension:.3 } ] }, options:{ responsive:true, scales:{ y:{ min:1, max:5 } } } });
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Dreamkeeper{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}
+{% block isi %}
+<h1 class="page-title">Good evening ✨</h1>
+<p class="muted">{{ hari_ini.strftime('%A, %d %B %Y') }}</p>
+
+<div class="grid4">
+  <div class="card stat"><div class="label">Tidur terakhir</div><div class="value">{{ format_durasi(hari_rec.durasi_tidur) if hari_rec else '-' }}</div><div class="muted small">target {{ target }}</div></div>
+  <div class="card stat"><div class="label">Screen time hari ini</div><div class="value">{{ format_durasi(hari_rec.screen_menit) if hari_rec else '-' }}</div><div class="muted small">batas {{ batas_str }}</div></div>
+  <div class="card stat"><div class="label">Kategori hari ini</div><div class="value" style="font-size:20px">{{ kategori_hari_ini or '-' }}</div></div>
+  <div class="card stat"><div class="label">Mood hari ini</div><div class="value">{{ hari_rec.skor_mood if hari_rec and hari_rec.skor_mood else '-' }}<span class="muted small"> / 5</span></div></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Progres hari ini</h3>
+    <div class="ring" style="background: conic-gradient(var(--indigo) {{ progres_hari_ini * 3.6 }}deg, #e6e3f0 0deg);"><span>{{ progres_hari_ini }}%</span></div>
+    <p class="muted small" style="text-align:center">Habit selesai hari ini</p>
+    {% if persen_screen_hari_ini is not none %}
+      <div class="bar" style="margin-top:8px"><div style="width: {{ persen_screen_hari_ini }}%"></div></div>
+      <p class="muted small">Pemakaian {{ persen_screen_hari_ini }}% dari batas harianmu</p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>Habit tracker</h3>
+    {% for nama, ok in habit %}
+    <div class="habit"><span>{{ nama }}</span><span class="dot {{ 'on' if ok }}">{{ '✓' if ok }}</span></div>
+    {% endfor %}
+    <p class="muted small" style="margin-top:10px">Completion 7 hari terakhir: <strong>{{ persen_minggu }}%</strong></p>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Insight dari datamu</h3>
+  {% for i in insight %}<div class="insight">{{ i }}</div>{% endfor %}
+</div>
+
+<div class="card">
+  <h3>7 hari terakhir</h3>
+  <canvas id="grafikTidur" height="110"></canvas>
+  <canvas id="grafikScreen" height="110" style="margin-top:20px"></canvas>
+  <canvas id="grafikMood" height="90" style="margin-top:20px"></canvas>
+</div>
+
+<div class="grid4">
+  <div class="card stat"><div class="label">Rata-rata tidur (7 hari)</div><div class="value">{{ rata_tidur }}</div></div>
+  <div class="card stat"><div class="label">Rata-rata screen time</div><div class="value">{{ rata_screen }}</div></div>
+  <div class="card stat"><div class="label">Rata-rata mood</div><div class="value">{{ rata_mood }}</div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const data = {{ chart|tojson }};
+const ungu = '#29365F', lav = '#B8A9E8', merah = '#c0392b';
+const opsi = { responsive: true, scales: { y: { beginAtZero: true } } };
+new Chart(document.getElementById('grafikTidur'), {
+  type: 'line',
+  data: { labels: data.labels, datasets: [
+    { label: 'Durasi tidur (menit)', data: data.tidur, borderColor: ungu, backgroundColor: 'rgba(41,54,95,.15)', spanGaps: false, tension: .3 },
+    { label: 'Target', data: data.labels.map(() => data.target), borderColor: lav, borderDash: [6,6], pointRadius: 0 } ] },
+  options: opsi });
+new Chart(document.getElementById('grafikScreen'), {
+  type: 'bar',
+  data: { labels: data.labels, datasets: [
+    { label: 'Screen time (menit)', data: data.screen, backgroundColor: data.screen.map(v => v && v > data.batas ? merah : lav) },
+    { label: 'Batas', data: data.labels.map(() => data.batas), type: 'line', borderColor: ungu, borderDash: [6,6], pointRadius: 0 } ] },
+  options: opsi });
+new Chart(document.getElementById('grafikMood'), {
+  type: 'line',
+  data: { labels: data.labels, datasets: [ { label: 'Mood (1-5)', data: data.mood, borderColor: ungu, spanGaps: false, tension: .3 } ] },
+  options: { responsive: true, scales: { y: { min: 1, max: 5 } } } });
+</script>
+{% endblock %}

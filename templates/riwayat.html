@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Riwayat · Dreamkeeper{% endblock %}
+{% block isi %}
+<h1 class="page-title">Riwayat</h1>
+<div class="card">
+  {% if data %}
+  <table>
+    <tr><th>Tanggal</th><th>Screen time</th><th>Kategori</th><th>Tidur</th><th>Mood</th><th>Status</th><th></th></tr>
+    {% for h in data %}
+    <tr>
+      <td>{{ h.tanggal }}</td>
+      <td>{{ format_durasi(h.screen) }}</td>
+      <td>{{ h.kategori }}</td>
+      <td>{{ format_durasi(h.tidur) }}</td>
+      <td>{{ h.mood or '-' }}</td>
+      <td>
+        {% if h.berlebihan %}<span class="tag bad">Berlebihan</span>{% endif %}
+        {% if h.tidur_kurang %}<span class="tag warn">Tidur kurang target</span>{% endif %}
+        {% if not h.berlebihan and not h.tidur_kurang %}<span class="tag ok">Baik</span>{% endif %}
+      </td>
+      <td>
+        <a href="{{ url_for('catat', tanggal=h.tanggal) }}">Edit</a>
+        <form method="post" action="{{ url_for('hapus_catatan', id_catatan=h.id_catatan) }}" class="inline" onsubmit="return confirm('Hapus catatan ini?')">
+          <button class="btn ghost" style="padding:4px 8px;font-size:12px" type="submit">Hapus</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Belum ada catatan. Mulai dari menu Daily Journal.</p>
+  {% endif %}
+</div>
+{% endblock %}

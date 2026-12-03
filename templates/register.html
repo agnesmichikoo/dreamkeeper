@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Register · Dreamkeeper{% endblock %}
+{% block isi %}
+<section class="auth card">
+  <h2>Create your dream space ✨</h2>
+  <form method="post">
+    <label>Nama<input type="text" name="nama" value="{{ nama }}" maxlength="100" required></label>
+    <label>Email<input type="email" name="email" value="{{ email }}" maxlength="150" required></label>
+    <label>Password (minimal 8 karakter)<input type="password" name="password" minlength="8" required></label>
+    <button class="btn" type="submit">Register</button>
+  </form>
+  <p class="muted small">Sudah punya akun? <a href="{{ url_for('login') }}">Login</a></p>
+</section>
+{% endblock %}

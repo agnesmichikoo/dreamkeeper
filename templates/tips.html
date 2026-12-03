@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Tips · Dreamkeeper{% endblock %}
+{% block isi %}
+<h1 class="page-title">Tips tidur</h1>
+<p class="muted">Setiap saran terhubung ke sumber yang bisa kamu periksa.</p>
+<div class="card">
+  {% for t in daftar %}
+  <div class="tip"><strong>{{ t.judul_tips }}</strong><br>{{ t.deskripsi_tips }}
+    <small>Kategori: {{ t.kategori_tips }} · {{ t.penulis }} ({{ t.tahun }}), {{ t.judul_sumber }}{% if t.doi %}, DOI {{ t.doi }}{% endif %} · <a href="{{ t.url }}" target="_blank" rel="noopener">Buka sumber</a></small></div>
+  {% endfor %}
+</div>
+{% endblock %}

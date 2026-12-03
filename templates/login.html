@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Login · Dreamkeeper{% endblock %}
+{% block isi %}
+<section class="auth card">
+  <h2>Welcome back 🌙</h2>
+  <form method="post">
+    <label>Email<input type="email" name="email" value="{{ email }}" required></label>
+    <label>Password<input type="password" name="password" required></label>
+    <button class="btn" type="submit">Login</button>
+  </form>
+  <p class="muted small">Belum punya akun? <a href="{{ url_for('register') }}">Register</a></p>
+</section>
+{% endblock %}
