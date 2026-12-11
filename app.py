@@ -75,6 +75,20 @@ def cek_password(pw):
     return None
 
 
+def parse_jam_durasi(teks, nama):
+    """Ubah durasi dalam jam (boleh pecahan, misalnya 1.5) menjadi menit. Kosong berarti None."""
+    teks = (teks or "").strip().replace(",", ".")
+    if teks == "":
+        return None
+    try:
+        jam = float(teks)
+    except ValueError:
+        raise ValueError(f"Durasi {nama} harus berupa angka jam, misalnya 1.5.")
+    if not 0 <= jam <= 24:
+        raise ValueError(f"Durasi {nama} harus antara 0 dan 24 jam.")
+    return int(round(jam * 60))
+
+
 def kategori_untuk(menit, daftar_kategori):
     """Tentukan kategori screen time dari tabel kategori_screen_time."""
     for k in daftar_kategori:
@@ -424,14 +438,14 @@ def catat():
             pemakaian = {}  # nama (lowercase) -> [nama, id_kategori_atau_None, menit]
             for i in range(MAKS_BARIS_APLIKASI):
                 nama = (request.form.get(f"app_nama_{i}") or "").strip()
-                menit_teks = request.form.get(f"app_menit_{i}")
+                menit_teks = request.form.get(f"app_jam_{i}")
                 if not nama and not (menit_teks or "").strip():
                     continue
                 if not nama:
                     raise ValueError("Isi nama aplikasi pada baris yang sudah ada durasinya.")
                 if len(nama) > 100:
                     raise ValueError(f"Nama aplikasi '{nama[:20]}...' terlalu panjang (maksimal 100 karakter).")
-                menit = parse_bilangan(menit_teks, 0, 1440, f"Durasi {nama}")
+                menit = parse_jam_durasi(menit_teks, nama)
                 if not menit:
                     continue
                 kunci = nama.lower()
@@ -533,6 +547,9 @@ def catat():
             terpilih.add(r["id_aktivitas"])
         mood = db.fetch_one(
             "SELECT skor_mood, catatan_mood FROM mood_harian WHERE id_catatan = %s", (catatan["id_catatan"],))
+
+    for r in pemakaian_awal:
+        r["durasi_jam"] = round(r["durasi_menit"] / 60, 2)
 
     # Baris yang tampil: minimal 3, atau sebanyak data yang sudah tersimpan
     baris_tampil = max(3, len(pemakaian_awal))
