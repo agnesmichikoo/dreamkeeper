@@ -58,6 +58,23 @@ def parse_bilangan(teks, minimal, maksimal, nama):
     return nilai
 
 
+def cek_password(pw):
+    """Aturan password baru. Mengembalikan pesan error, atau None jika valid."""
+    if len(pw) < 8:
+        return "Password minimal 8 karakter."
+    if len(pw) > 128:
+        return "Password maksimal 128 karakter."
+    if not re.search(r"[A-Z]", pw):
+        return "Password harus memuat minimal 1 huruf besar (A-Z)."
+    if not re.search(r"[a-z]", pw):
+        return "Password harus memuat minimal 1 huruf kecil (a-z)."
+    if not re.search(r"[0-9]", pw):
+        return "Password harus memuat minimal 1 angka (0-9)."
+    if not re.search(r"[^A-Za-z0-9]", pw):
+        return "Password harus memuat minimal 1 simbol, misalnya ! @ # $ %."
+    return None
+
+
 def kategori_untuk(menit, daftar_kategori):
     """Tentukan kategori screen time dari tabel kategori_screen_time."""
     for k in daftar_kategori:
@@ -153,8 +170,8 @@ def register():
             error = "Nama wajib diisi (maksimal 100 karakter)."
         elif not EMAIL_RE.match(email) or len(email) > 150:
             error = "Format email tidak valid."
-        elif len(password) < 8:
-            error = "Password minimal 8 karakter."
+        else:
+            error = cek_password(password)
 
         if error is None:
             if db.fetch_one("SELECT 1 FROM pengguna WHERE email = %s", (email,)):
@@ -371,13 +388,20 @@ def dashboard():
     )
 
 
+MAKS_BARIS_APLIKASI = 15
+
+
 @app.route("/catat", methods=["GET", "POST"])
 @login_required
 def catat():
     uid = aktif_user()
-    aplikasi = db.fetch_all(
-        "SELECT a.id_aplikasi, a.nama_aplikasi, k.nama_kategori FROM aplikasi a "
-        "JOIN kategori_aplikasi k ON k.id_kategori = a.id_kategori ORDER BY a.nama_aplikasi")
+    daftar_app = db.fetch_all(
+        "SELECT a.id_aplikasi, a.nama_aplikasi, a.id_kategori FROM aplikasi a ORDER BY a.nama_aplikasi")
+    daftar_kategori = db.fetch_all(
+        "SELECT id_kategori, nama_kategori FROM kategori_aplikasi ORDER BY nama_kategori")
+    id_kategori_valid = {k["id_kategori"] for k in daftar_kategori}
+    # Pencarian nama tidak peka huruf besar/kecil agar 'instagram' dan 'Instagram' dianggap sama
+    app_by_nama = {a["nama_aplikasi"].lower(): a for a in daftar_app}
     aktivitas = db.fetch_all("SELECT id_aktivitas, nama_aktivitas FROM aktivitas_offline ORDER BY nama_aktivitas")
     id_aktivitas_valid = {a["id_aktivitas"] for a in aktivitas}
 
@@ -396,13 +420,33 @@ def catat():
             skor = parse_bilangan(request.form.get("skor_mood"), 1, 5, "Mood")
             catatan_mood = (request.form.get("catatan_mood") or "").strip()[:500] or None
 
-            pemakaian = []
-            for a in aplikasi:
-                menit = parse_bilangan(request.form.get(f"app_{a['id_aplikasi']}"), 0, 1440,
-                                       f"Durasi {a['nama_aplikasi']}")
-                if menit:
-                    pemakaian.append((a["id_aplikasi"], menit))
-            if sum(m for _, m in pemakaian) > 1440:
+            # Screen time diisi pengguna sendiri: nama, kategori (untuk aplikasi baru), dan menit
+            pemakaian = {}  # nama (lowercase) -> [nama, id_kategori_atau_None, menit]
+            for i in range(MAKS_BARIS_APLIKASI):
+                nama = (request.form.get(f"app_nama_{i}") or "").strip()
+                menit_teks = request.form.get(f"app_menit_{i}")
+                if not nama and not (menit_teks or "").strip():
+                    continue
+                if not nama:
+                    raise ValueError("Isi nama aplikasi pada baris yang sudah ada durasinya.")
+                if len(nama) > 100:
+                    raise ValueError(f"Nama aplikasi '{nama[:20]}...' terlalu panjang (maksimal 100 karakter).")
+                menit = parse_bilangan(menit_teks, 0, 1440, f"Durasi {nama}")
+                if not menit:
+                    continue
+                kunci = nama.lower()
+                if kunci in pemakaian:
+                    pemakaian[kunci][2] += menit
+                    continue
+                kat_teks = request.form.get(f"app_kat_{i}") or ""
+                kategori = None
+                if kunci not in app_by_nama:
+                    # Aplikasi baru wajib punya kategori agar terhubung ke tabel kategori_aplikasi
+                    if not kat_teks.isdigit() or int(kat_teks) not in id_kategori_valid:
+                        raise ValueError(f"Pilih kategori untuk aplikasi baru '{nama}'.")
+                    kategori = int(kat_teks)
+                pemakaian[kunci] = [nama, kategori, menit]
+            if sum(p[2] for p in pemakaian.values()) > 1440:
                 raise ValueError("Total screen time melebihi 24 jam.")
 
             aktivitas_dipilih = []
@@ -428,7 +472,18 @@ def catat():
             id_catatan = row["id_catatan"]
 
             db.execute("DELETE FROM penggunaan_aplikasi WHERE id_catatan = %s", (id_catatan,))
-            for id_app, menit in pemakaian:
+            for nama, id_kat_baru, menit in pemakaian.values():
+                existing = app_by_nama.get(nama.lower())
+                if existing:
+                    id_app = existing["id_aplikasi"]
+                else:
+                    # Aplikasi baru disimpan ke master aplikasi (FK ke kategori_aplikasi)
+                    baru = db.fetch_one(
+                        "INSERT INTO aplikasi (id_kategori, nama_aplikasi) VALUES (%s, %s) RETURNING id_aplikasi",
+                        (id_kat_baru, nama))
+                    id_app = baru["id_aplikasi"]
+                    app_by_nama[nama.lower()] = {"id_aplikasi": id_app, "nama_aplikasi": nama,
+                                                 "id_kategori": id_kat_baru}
                 db.execute(
                     "INSERT INTO penggunaan_aplikasi (id_catatan, id_aplikasi, durasi_menit) VALUES (%s, %s, %s)",
                     (id_catatan, id_app, menit))
@@ -465,22 +520,27 @@ def catat():
         tanggal = date.today()
     catatan = db.fetch_one(
         "SELECT * FROM catatan_harian WHERE id_pengguna = %s AND tanggal = %s", (uid, tanggal))
-    durasi, terpilih, mood = {}, set(), None
+    pemakaian_awal, terpilih, mood = [], set(), None
     if catatan:
-        for r in db.fetch_all(
-                "SELECT id_aplikasi, durasi_menit FROM penggunaan_aplikasi WHERE id_catatan = %s",
-                (catatan["id_catatan"],)):
-            durasi[r["id_aplikasi"]] = r["durasi_menit"]
+        pemakaian_awal = db.fetch_all(
+            """
+            SELECT a.nama_aplikasi, a.id_kategori, p.durasi_menit
+            FROM penggunaan_aplikasi p JOIN aplikasi a ON a.id_aplikasi = p.id_aplikasi
+            WHERE p.id_catatan = %s ORDER BY p.id_penggunaan
+            """, (catatan["id_catatan"],))
         for r in db.fetch_all(
                 "SELECT id_aktivitas FROM catatan_aktivitas WHERE id_catatan = %s", (catatan["id_catatan"],)):
             terpilih.add(r["id_aktivitas"])
         mood = db.fetch_one(
             "SELECT skor_mood, catatan_mood FROM mood_harian WHERE id_catatan = %s", (catatan["id_catatan"],))
 
+    # Baris yang tampil: minimal 3, atau sebanyak data yang sudah tersimpan
+    baris_tampil = max(3, len(pemakaian_awal))
     return render_template(
         "catat.html", tanggal=tanggal.isoformat(), hari_ini=date.today().isoformat(),
-        catatan=catatan, mood=mood, aplikasi=aplikasi, aktivitas=aktivitas,
-        durasi=durasi, terpilih=terpilih)
+        catatan=catatan, mood=mood, daftar_app=daftar_app, daftar_kategori=daftar_kategori,
+        aktivitas=aktivitas, pemakaian_awal=pemakaian_awal, baris_tampil=baris_tampil,
+        maks_baris=MAKS_BARIS_APLIKASI, terpilih=terpilih)
 
 
 @app.route("/catat/hapus/<int:id_catatan>", methods=["POST"])
@@ -613,19 +673,6 @@ def laporan():
     )
 
 
-@app.route("/tips")
-@login_required
-def tips():
-    daftar = db.fetch_all(
-        """
-        SELECT t.judul_tips, t.deskripsi_tips, t.kategori_tips,
-               s.judul_sumber, s.penulis, s.tahun, s.doi, s.url
-        FROM tips t JOIN sumber_referensi s ON s.id_sumber = t.id_sumber
-        ORDER BY t.id_tips
-        """)
-    return render_template("tips.html", daftar=daftar)
-
-
 @app.route("/fokus")
 @login_required
 def fokus():
@@ -668,9 +715,6 @@ def admin():
         kategori_st=db.fetch_all("SELECT * FROM kategori_screen_time ORDER BY batas_min_menit"),
         aktivitas=db.fetch_all("SELECT * FROM aktivitas_offline ORDER BY nama_aktivitas"),
         sumber=db.fetch_all("SELECT * FROM sumber_referensi ORDER BY id_sumber"),
-        tips=db.fetch_all(
-            "SELECT t.*, s.judul_sumber FROM tips t JOIN sumber_referensi s "
-            "ON s.id_sumber = t.id_sumber ORDER BY t.id_tips"),
     )
 
 
@@ -761,27 +805,6 @@ def admin_sumber_tambah():
 def admin_sumber_hapus(id_sumber):
     return jalankan_admin("DELETE FROM sumber_referensi WHERE id_sumber = %s", (id_sumber,),
                           "Sumber dihapus.")
-
-
-@app.route("/admin/tips/tambah", methods=["POST"])
-@admin_required
-def admin_tips_tambah():
-    judul = (request.form.get("judul_tips") or "").strip()
-    deskripsi = (request.form.get("deskripsi_tips") or "").strip()
-    kategori = (request.form.get("kategori_tips") or "").strip()
-    sumber = request.form.get("id_sumber", "")
-    if not (judul and deskripsi and kategori and sumber.isdigit()):
-        flash("Semua kolom tips wajib diisi, termasuk sumbernya.", "error")
-        return redirect(url_for("admin"))
-    return jalankan_admin(
-        "INSERT INTO tips (id_sumber, judul_tips, deskripsi_tips, kategori_tips) VALUES (%s, %s, %s, %s)",
-        (int(sumber), judul, deskripsi, kategori), "Tips ditambahkan.")
-
-
-@app.route("/admin/tips/hapus/<int:id_tips>", methods=["POST"])
-@admin_required
-def admin_tips_hapus(id_tips):
-    return jalankan_admin("DELETE FROM tips WHERE id_tips = %s", (id_tips,), "Tips dihapus.")
 
 
 @app.errorhandler(403)
