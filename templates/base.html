@@ -19,9 +19,7 @@
     <a href="{{ url_for('riwayat') }}" class="{{ 'on' if request.endpoint == 'riwayat' }}">Riwayat</a>
     <a href="{{ url_for('laporan') }}" class="{{ 'on' if request.endpoint == 'laporan' }}">Weekly Report</a>
     <a href="{{ url_for('fokus') }}" class="{{ 'on' if request.endpoint == 'fokus' }}">Focus</a>
-    <a href="{{ url_for('tips') }}" class="{{ 'on' if request.endpoint == 'tips' }}">Tips</a>
     <a href="{{ url_for('settings') }}" class="{{ 'on' if request.endpoint == 'settings' }}">Settings</a>
-    <a href="{{ url_for('admin') }}" class="{{ 'on' if request.endpoint == 'admin' }}">Admin</a>
     <a href="{{ url_for('logout') }}">Logout</a>
   </nav>
   {% else %}

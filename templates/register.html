@@ -6,9 +6,29 @@
   <form method="post">
     <label>Nama<input type="text" name="nama" value="{{ nama }}" maxlength="100" required></label>
     <label>Email<input type="email" name="email" value="{{ email }}" maxlength="150" required></label>
-    <label>Password (minimal 8 karakter)<input type="password" name="password" minlength="8" required></label>
+    <label>Password
+      <span class="pw-wrap">
+        <input type="password" id="password" name="password" minlength="8" maxlength="128" required
+               pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,128}"
+               title="Minimal 8 karakter, memuat huruf besar, huruf kecil, angka, dan simbol">
+        <button type="button" class="pw-toggle" data-target="password">Lihat</button>
+      </span>
+    </label>
+    <p class="muted small" style="margin:-4px 0 0">Aturan password: minimal 8 karakter, memuat huruf besar (A-Z), huruf kecil (a-z), angka (0-9), dan simbol (misalnya ! @ # $ %).</p>
     <button class="btn" type="submit">Register</button>
   </form>
   <p class="muted small">Sudah punya akun? <a href="{{ url_for('login') }}">Login</a></p>
 </section>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('.pw-toggle').forEach(btn => {
+  btn.onclick = () => {
+    const input = document.getElementById(btn.dataset.target);
+    const tampil = input.type === 'password';
+    input.type = tampil ? 'text' : 'password';
+    btn.textContent = tampil ? 'Sembunyikan' : 'Lihat';
+  };
+});
+</script>
 {% endblock %}

@@ -17,13 +17,28 @@
       </select></label>
     <label>Catatan mood (opsional)<input type="text" name="catatan_mood" maxlength="500" value="{{ mood.catatan_mood if mood and mood.catatan_mood else '' }}"></label>
   </div>
-  <h3>Screen time per aplikasi (menit)</h3>
-  <div class="row">
-    {% for a in aplikasi %}
-    <label>{{ a.nama_aplikasi }} <span class="muted small">({{ a.nama_kategori }})</span>
-      <input type="number" min="0" max="1440" name="app_{{ a.id_aplikasi }}" value="{{ durasi.get(a.id_aplikasi, '') }}" placeholder="0"></label>
+  <h3>Screen time per aplikasi</h3>
+  <p class="muted small">Isi sendiri aplikasi yang kamu pakai hari ini. Nama bisa dipilih dari daftar yang sudah ada atau diketik baru. Aplikasi baru wajib dipilih kategorinya, lalu disimpan ke daftar aplikasi.</p>
+  <datalist id="daftar-aplikasi">
+    {% for a in daftar_app %}<option value="{{ a.nama_aplikasi }}"></option>{% endfor %}
+  </datalist>
+  <div class="app-rows">
+    {% for i in range(maks_baris) %}
+    {% set awal = pemakaian_awal[i] if i < pemakaian_awal|length else None %}
+    <div class="row app-row" {% if i >= baris_tampil %}hidden{% endif %}>
+      <label>Nama aplikasi
+        <input type="text" name="app_nama_{{ i }}" list="daftar-aplikasi" maxlength="100" placeholder="contoh: Instagram" value="{{ awal.nama_aplikasi if awal else '' }}"></label>
+      <label>Kategori (untuk aplikasi baru)
+        <select name="app_kat_{{ i }}">
+          <option value="">- pilih kategori -</option>
+          {% for k in daftar_kategori %}<option value="{{ k.id_kategori }}" {% if awal and awal.id_kategori == k.id_kategori %}selected{% endif %}>{{ k.nama_kategori }}</option>{% endfor %}
+        </select></label>
+      <label>Durasi (menit)
+        <input type="number" min="0" max="1440" name="app_menit_{{ i }}" value="{{ awal.durasi_menit if awal else '' }}" placeholder="0"></label>
+    </div>
     {% endfor %}
   </div>
+  <button type="button" class="btn ghost" id="tambah-baris" style="margin-bottom:16px">+ Tambah aplikasi</button>
   <h3>Aktivitas di luar layar</h3>
   <div class="chips" style="margin-bottom:16px">
     {% for akt in aktivitas %}
@@ -32,4 +47,14 @@
   </div>
   <button class="btn" type="submit">Simpan catatan</button>
 </form>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('tambah-baris').onclick = function () {
+  const berikut = document.querySelector('.app-row[hidden]');
+  if (berikut) berikut.hidden = false;
+  if (!document.querySelector('.app-row[hidden]')) this.hidden = true;
+};
+if (!document.querySelector('.app-row[hidden]')) document.getElementById('tambah-baris').hidden = true;
+</script>
 {% endblock %}

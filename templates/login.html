@@ -5,9 +5,26 @@
   <h2>Welcome back 🌙</h2>
   <form method="post">
     <label>Email<input type="email" name="email" value="{{ email }}" required></label>
-    <label>Password<input type="password" name="password" required></label>
+    <label>Password
+      <span class="pw-wrap">
+        <input type="password" id="password" name="password" required>
+        <button type="button" class="pw-toggle" data-target="password">Lihat</button>
+      </span>
+    </label>
     <button class="btn" type="submit">Login</button>
   </form>
   <p class="muted small">Belum punya akun? <a href="{{ url_for('register') }}">Register</a></p>
 </section>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('.pw-toggle').forEach(btn => {
+  btn.onclick = () => {
+    const input = document.getElementById(btn.dataset.target);
+    const tampil = input.type === 'password';
+    input.type = tampil ? 'text' : 'password';
+    btn.textContent = tampil ? 'Sembunyikan' : 'Lihat';
+  };
+});
+</script>
 {% endblock %}
