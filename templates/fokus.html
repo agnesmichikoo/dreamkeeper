@@ -5,12 +5,12 @@
 <p class="muted">Timer untuk membantu fokus. Kamu yang menentukan durasi dan nama sesimu. Website tidak bisa memblokir aplikasi di HP. Timer ini hanya berjalan selama halaman ini terbuka.</p>
 <div class="card" style="text-align:center">
   <div class="row" style="max-width:520px;margin:0 auto 16px;text-align:left">
-    <label>Durasi (jam, 0.25 sampai 8)
-      <input type="number" id="durasi" min="0.25" max="8" step="0.25" value="0.5"></label>
+    <label>Durasi (menit, 1-240)
+      <input type="number" id="durasi" min="1" max="240" value="25"></label>
     <label>Nama sesi (opsional)
       <input type="text" id="aktivitas" maxlength="50" placeholder="contoh: Belajar Basis Data"></label>
   </div>
-  <div id="hitung" style="font-size:64px;font-weight:700;color:var(--indigo)">30:00</div>
+  <div id="hitung" style="font-size:64px;font-weight:700;color:var(--indigo)">25:00</div>
   <p id="sesi" class="muted small"></p>
   <p id="pesan" class="muted">Isi durasi lalu tekan Start.</p>
   <button class="btn" id="mulai">Start</button>
@@ -21,27 +21,27 @@
 {% endblock %}
 {% block scripts %}
 <script>
-let sisa = 30 * 60, timer = null;
+let sisa = 25 * 60, timer = null;
 const tampil = document.getElementById('hitung'), pesan = document.getElementById('pesan');
 const sesi = document.getElementById('sesi'), inputDurasi = document.getElementById('durasi');
 const inputNama = document.getElementById('aktivitas');
 const pesanList = ['Satu langkah kecil dulu.', 'Taruh HP agak jauh.', 'Tarik napas, lanjutkan pelan-pelan.'];
 function render() { const m = Math.floor(sisa/60), s = sisa%60; tampil.textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); }
 function durasiValid() {
-  const j = parseFloat((inputDurasi.value || '').replace(',', '.'));
-  return Number.isFinite(j) && j >= 0.25 && j <= 8 ? j : null;
+  const d = parseInt(inputDurasi.value, 10);
+  return Number.isInteger(d) && d >= 1 && d <= 240 ? d : null;
 }
 function reset() {
   clearInterval(timer); timer = null;
   const d = durasiValid();
-  sisa = Math.round((d || 0.5) * 3600); render();
+  sisa = (d || 25) * 60; render();
   sesi.textContent = inputNama.value.trim() ? 'Sesi: ' + inputNama.value.trim() : '';
-  pesan.textContent = d ? 'Siap ketika kamu siap.' : 'Durasi harus antara 0.25 dan 8 jam.';
+  pesan.textContent = d ? 'Siap ketika kamu siap.' : 'Durasi harus angka 1 sampai 240.';
 }
 function tick() { if (sisa > 0) { sisa--; render(); } else { clearInterval(timer); timer = null; pesan.textContent = 'Selesai! Istirahat sejenak.'; } }
 document.getElementById('mulai').onclick = () => {
   if (timer || sisa <= 0) return;
-  if (!durasiValid()) { pesan.textContent = 'Durasi harus antara 0.25 dan 8 jam.'; return; }
+  if (!durasiValid()) { pesan.textContent = 'Durasi harus angka 1 sampai 240.'; return; }
   if (sisa === 0) reset();
   timer = setInterval(tick, 1000);
   pesan.textContent = pesanList[Math.floor(Math.random()*pesanList.length)];

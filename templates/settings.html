@@ -4,11 +4,11 @@
 <h1 class="page-title">Your sleep goals</h1>
 <p class="muted">Atur target dan batas harianmu. Angka ini dipakai untuk menilai hari-harimu.</p>
 <form method="post" class="card form-grid">
-  <label>Target durasi tidur (menit)<input type="number" name="target_durasi_tidur" min="60" max="720" value="{{ profil.target_durasi_tidur }}" required></label>
-  <label>Batas screen time harian (menit)<input type="number" name="batas_screen_time" min="0" max="1440" value="{{ profil.batas_screen_time }}" required></label>
+  <label>Target durasi tidur (jam)<input type="number" name="target_durasi_tidur" min="1" max="12" step="0.25" value="{{ target_jam }}" required></label>
+  <label>Batas screen time harian (jam)<input type="number" name="batas_screen_time" min="0" max="24" step="0.25" value="{{ batas_jam }}" required></label>
   <label>Jam tidur ideal<input type="time" name="jam_tidur_ideal" value="{{ profil.jam_tidur_ideal.strftime('%H:%M') if profil.jam_tidur_ideal else '' }}"></label>
   <label>Jam bangun ideal<input type="time" name="jam_bangun_ideal" value="{{ profil.jam_bangun_ideal.strftime('%H:%M') if profil.jam_bangun_ideal else '' }}"></label>
-  <p class="muted small full">Target 450 menit = 7 jam 30 menit. Batas 300 menit = 5 jam.</p>
+  <p class="muted small full">Isi dalam jam, boleh pecahan. Contoh: 7.5 untuk 7 jam 30 menit, 5 untuk 5 jam.</p>
   <button class="btn" type="submit">Simpan</button>
 </form>
 {% endblock %}
