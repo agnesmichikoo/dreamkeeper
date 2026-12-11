@@ -63,6 +63,9 @@ th { color:var(--muted); font-weight:600; }
 .bar > div { height:100%; background:linear-gradient(90deg,var(--lavender),var(--indigo)); }
 .foot { text-align:center; color:#9aa3c4; font-size:12px; padding:16px; }
 [hidden] { display:none !important; }
+.pilihan-akt { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:8px; margin-bottom:16px; }
+.opsi-akt { display:flex; align-items:center; gap:8px; border:1px solid #d6d3e8; border-radius:12px; padding:10px 12px; background:#fff; color:var(--ink); cursor:pointer; }
+.opsi-akt input { width:auto; }
 .pw-wrap { position:relative; display:block; }
 .pw-wrap input { padding-right:86px; }
 .pw-toggle { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:0; color:var(--indigo); font-weight:700; font-size:12px; cursor:pointer; padding:4px 8px; }
