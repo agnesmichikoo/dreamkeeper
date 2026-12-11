@@ -10,10 +10,10 @@
   <div class="row">
     <label>Jam tidur<input type="time" name="jam_tidur" value="{{ catatan.jam_tidur.strftime('%H:%M') if catatan and catatan.jam_tidur else '' }}"></label>
     <label>Jam bangun<input type="time" name="jam_bangun" value="{{ catatan.jam_bangun.strftime('%H:%M') if catatan and catatan.jam_bangun else '' }}"></label>
-    <label>Mood (1-5)
+    <label>Mood hari ini
       <select name="skor_mood">
-        <option value="">-</option>
-        {% for s in range(1,6) %}<option value="{{ s }}" {% if mood and mood.skor_mood == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        <option value="">- pilih -</option>
+        {% for s, kata in [(1,'Sangat buruk'),(2,'Kurang baik'),(3,'Biasa saja'),(4,'Baik'),(5,'Sangat baik')] %}<option value="{{ s }}" {% if mood and mood.skor_mood == s %}selected{% endif %}>{{ kata }}</option>{% endfor %}
       </select></label>
     <label>Catatan mood (opsional)<input type="text" name="catatan_mood" maxlength="500" value="{{ mood.catatan_mood if mood and mood.catatan_mood else '' }}"></label>
   </div>
@@ -45,6 +45,8 @@
     {% for akt in aktivitas %}
     <label class="opsi-akt"><input type="checkbox" name="aktivitas" value="{{ akt.id_aktivitas }}" {% if akt.id_aktivitas in terpilih %}checked{% endif %}> {{ akt.nama_aktivitas }}</label>
     {% endfor %}
+    <label class="opsi-akt full-akt">Lainnya (isi sendiri)
+      <input type="text" name="aktivitas_lain" maxlength="100" placeholder="contoh: Bersih-bersih kamar"></label>
   </div>
   <button class="btn" type="submit">Simpan catatan</button>
 </form>
