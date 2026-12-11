@@ -62,4 +62,8 @@ th { color:var(--muted); font-weight:600; }
 .bar { height:10px; background:#e6e3f0; border-radius:999px; overflow:hidden; }
 .bar > div { height:100%; background:linear-gradient(90deg,var(--lavender),var(--indigo)); }
 .foot { text-align:center; color:#9aa3c4; font-size:12px; padding:16px; }
+[hidden] { display:none !important; }
+.pw-wrap { position:relative; display:block; }
+.pw-wrap input { padding-right:86px; }
+.pw-toggle { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:0; color:var(--indigo); font-weight:700; font-size:12px; cursor:pointer; padding:4px 8px; }
 @media (max-width:600px) { .hero h1 { font-size:34px; } }
