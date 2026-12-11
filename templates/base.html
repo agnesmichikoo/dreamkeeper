@@ -20,6 +20,7 @@
     <a href="{{ url_for('laporan') }}" class="{{ 'on' if request.endpoint == 'laporan' }}">Weekly Report</a>
     <a href="{{ url_for('fokus') }}" class="{{ 'on' if request.endpoint == 'fokus' }}">Focus</a>
     <a href="{{ url_for('settings') }}" class="{{ 'on' if request.endpoint == 'settings' }}">Settings</a>
+    {% if is_admin %}<a href="{{ url_for('admin') }}" class="{{ 'on' if request.endpoint == 'admin' }}">Admin</a>{% endif %}
     <a href="{{ url_for('logout') }}">Logout</a>
   </nav>
   {% else %}
