@@ -245,8 +245,10 @@ def settings():
     uid = aktif_user()
     if request.method == "POST":
         try:
-            target = parse_bilangan(request.form.get("target_durasi_tidur"), 60, 720, "Target tidur (menit)")
-            batas = parse_bilangan(request.form.get("batas_screen_time"), 0, 1440, "Batas screen time (menit)")
+            target = parse_jam_durasi(request.form.get("target_durasi_tidur"), "Target tidur")
+            batas = parse_jam_durasi(request.form.get("batas_screen_time"), "Batas screen time")
+            if target is not None and not 60 <= target <= 720:
+                raise ValueError("Target tidur harus antara 1 dan 12 jam.")
             jam_tidur = parse_jam(request.form.get("jam_tidur_ideal"))
             jam_bangun = parse_jam(request.form.get("jam_bangun_ideal"))
             if target is None or batas is None:
@@ -276,7 +278,10 @@ def settings():
         return redirect(url_for("settings"))
 
     profil = ambil_profil(uid)
-    return render_template("settings.html", profil=profil)
+    return render_template(
+        "settings.html", profil=profil,
+        target_jam=round(profil["target_durasi_tidur"] / 60, 2),
+        batas_jam=round(profil["batas_screen_time"] / 60, 2))
 
 
 @app.route("/dashboard")
