@@ -33,16 +33,17 @@
           <option value="">- pilih kategori -</option>
           {% for k in daftar_kategori %}<option value="{{ k.id_kategori }}" {% if awal and awal.id_kategori == k.id_kategori %}selected{% endif %}>{{ k.nama_kategori }}</option>{% endfor %}
         </select></label>
-      <label>Durasi (menit)
-        <input type="number" min="0" max="1440" name="app_menit_{{ i }}" value="{{ awal.durasi_menit if awal else '' }}" placeholder="0"></label>
+      <label>Durasi (jam)
+        <input type="number" min="0" max="24" step="0.25" name="app_jam_{{ i }}" value="{{ awal.durasi_jam if awal else '' }}" placeholder="contoh: 1.5"></label>
     </div>
     {% endfor %}
   </div>
   <button type="button" class="btn ghost" id="tambah-baris" style="margin-bottom:16px">+ Tambah aplikasi</button>
   <h3>Aktivitas di luar layar</h3>
-  <div class="chips" style="margin-bottom:16px">
+  <p class="muted small">Centang hanya aktivitas yang benar-benar kamu lakukan hari ini. Biarkan kosong kalau tidak ada yang kamu lakukan.</p>
+  <div class="pilihan-akt">
     {% for akt in aktivitas %}
-    <label><input type="checkbox" name="aktivitas" value="{{ akt.id_aktivitas }}" {% if akt.id_aktivitas in terpilih %}checked{% endif %}> {{ akt.nama_aktivitas }}</label>
+    <label class="opsi-akt"><input type="checkbox" name="aktivitas" value="{{ akt.id_aktivitas }}" {% if akt.id_aktivitas in terpilih %}checked{% endif %}> {{ akt.nama_aktivitas }}</label>
     {% endfor %}
   </div>
   <button class="btn" type="submit">Simpan catatan</button>
