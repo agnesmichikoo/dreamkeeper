@@ -468,6 +468,9 @@ def catat():
                 if not akt.isdigit() or int(akt) not in id_aktivitas_valid:
                     raise ValueError("Aktivitas tidak dikenal.")
                 aktivitas_dipilih.append(int(akt))
+            aktivitas_lain = (request.form.get("aktivitas_lain") or "").strip()
+            if len(aktivitas_lain) > 100:
+                raise ValueError("Nama aktivitas lainnya maksimal 100 karakter.")
         except ValueError as e:
             flash(str(e), "error")
             return redirect(url_for("catat", tanggal=request.form.get("tanggal", "")))
@@ -512,6 +515,19 @@ def catat():
                     (id_catatan, skor, catatan_mood))
             else:
                 db.execute("DELETE FROM mood_harian WHERE id_catatan = %s", (id_catatan,))
+
+            if aktivitas_lain:
+                # Aktivitas tulisan sendiri disimpan ke master aktivitas_offline lalu dipilih
+                cocok = next((a for a in aktivitas if a["nama_aktivitas"].lower() == aktivitas_lain.lower()), None)
+                if cocok:
+                    id_lain = cocok["id_aktivitas"]
+                else:
+                    baru = db.fetch_one(
+                        "INSERT INTO aktivitas_offline (nama_aktivitas) VALUES (%s) RETURNING id_aktivitas",
+                        (aktivitas_lain,))
+                    id_lain = baru["id_aktivitas"]
+                if id_lain not in aktivitas_dipilih:
+                    aktivitas_dipilih.append(id_lain)
 
             db.execute("DELETE FROM catatan_aktivitas WHERE id_catatan = %s", (id_catatan,))
             for id_akt in aktivitas_dipilih:
@@ -822,6 +838,17 @@ def admin_sumber_tambah():
 def admin_sumber_hapus(id_sumber):
     return jalankan_admin("DELETE FROM sumber_referensi WHERE id_sumber = %s", (id_sumber,),
                           "Sumber dihapus.")
+
+
+@app.context_processor
+def inject_status():
+    """Menu Admin hanya tampil untuk akun dengan role admin."""
+    is_admin = False
+    uid = session.get("user_id")
+    if uid:
+        row = db.fetch_one("SELECT role FROM pengguna WHERE id_pengguna = %s", (uid,))
+        is_admin = bool(row and row["role"] == "admin")
+    return {"is_admin": is_admin}
 
 
 @app.errorhandler(403)
